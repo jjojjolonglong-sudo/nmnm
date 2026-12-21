@@ -1,1 +1,530 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NMNM</title>
+<script src="https://jjojjolonglong-sudo.github.io/mnmn/fonts.v1.js" data-app="nmnm"></script>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f8fa"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="NMNM">
+<script src="https://jjojjolonglong-sudo.github.io/mnmn/config.js"></script>
+<script src="https://jjojjolonglong-sudo.github.io/mnmn/core.v1.js" data-app="nmnm"></script>
+<style>
+/* NMNM — 인명사전. prps·tdtd와 같은 틀·스킨: 차가운 회색·옅은 푸른색, 각진 모서리, 1px 선 */
+:root{
+  --ink:#1b1f24; --line:#000; --muted:#7a8591; --bg:#e9edf1; --side:#f6f8fa; --edge:#d5dbe1; --card:#fff;
+  --accent:#3d6a9a; --warn:#c0392b; --head:#f3f4f5; --ph:#c8cfd6; --hi:#eef3f8; --hov:#f3f6f9; --soft:#e3e8ed; --chip:#cfd6dd;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100vh;height:100dvh;overscroll-behavior:none}
+body{font-family:"돋움",Dotum,AppleGothic,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg);overflow:hidden;-webkit-text-size-adjust:100%;font-size:13px}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:0}
+[hidden]{display:none!important}
 
+/* ── 로그인 ── */
+#gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:16px}
+#gate .box{width:320px;max-width:100%;background:var(--card);border:1px solid #c3ccd5;padding:28px 24px}
+#gate .brand{padding:0 0 18px;justify-content:center}
+#gate input{display:block;width:100%;margin:0 0 8px;padding:8px 9px;border:1px solid var(--chip);background:var(--card);outline:0}
+#gate input:focus{border-color:var(--accent)}
+#gate .gb{display:block;width:100%;margin-top:6px;padding:9px;background:var(--ink);color:#fff;border:0;font-size:14px;cursor:pointer}
+#gmsg{margin:10px 0 0;min-height:18px;font-size:12px;line-height:18px;color:var(--warn);text-align:center}
+
+/* ── 앱 ── */
+#app{display:flex;height:100%;min-height:0}
+#side{width:184px;flex:none;background:var(--side);border-right:1px solid var(--edge);display:flex;flex-direction:column;padding:16px 12px 8px}
+.brand{display:flex;align-items:center;gap:6px;font-weight:700;font-size:18px;letter-spacing:.16em;line-height:22px}
+.hrt{display:none;width:17px;height:17px;flex:none}
+.info{display:flex;flex-direction:column;align-items:flex-start}
+#count{margin-top:12px;font-size:13px;line-height:18px;font-weight:600}
+#status{margin-top:4px;font-size:11px;line-height:16px;color:var(--muted);white-space:nowrap}
+#status.warn{color:var(--warn)}
+.menu{display:flex;flex-direction:column;gap:6px;margin-top:24px}
+.sb{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--chip);padding:8px 10px;font-size:13px;line-height:18px;cursor:pointer;white-space:nowrap}
+.sb:hover{border-color:var(--accent);color:var(--accent)}
+.sb.danger:hover{border-color:var(--warn);color:var(--warn)}
+.spacer{flex:1}
+.foot{display:flex;gap:6px;height:28px;margin-left:30px}   /* 왼쪽 아래 이동 메뉴(▦) 바로 오른쪽 */
+.iconbtn{width:28px;height:28px;flex:none;display:grid;place-items:center;background:var(--card);border:1px solid var(--chip);padding:0;cursor:pointer;color:var(--ink)}
+.foot .iconbtn{border-color:#111;color:#111;opacity:.45;background:#fff}
+.foot .iconbtn:hover{opacity:1}
+
+/* 가운데: 거르기 + 목록 */
+#mid{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--card)}
+#filt{flex:none;padding:14px 18px 10px;border-bottom:1px solid var(--edge);display:flex;flex-direction:column;gap:8px}
+#q{width:100%;max-width:420px;padding:7px 9px;border:1px solid var(--chip);background:var(--card);outline:0}
+#q:focus{border-color:var(--accent)}
+.frow{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.frow .fl{width:40px;flex:none;font-size:11.5px;color:var(--muted)}
+.ch{padding:3px 9px;border:1px solid var(--chip);background:var(--card);font-size:12px;line-height:18px;cursor:pointer;white-space:nowrap}
+.ch:hover{border-color:var(--accent);color:var(--accent)}
+.ch.on{border-color:var(--accent);color:var(--accent);font-weight:600;background:var(--hi)}
+.ch small{margin-left:3px;font-size:10.5px;color:var(--muted);font-weight:400}
+#list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.hd,.rw{display:grid;grid-template-columns:minmax(110px,1.1fr) minmax(130px,1.4fr) 44px 44px minmax(84px,.9fr);align-items:center;gap:0 12px;padding:0 18px}
+.hd{position:sticky;top:0;z-index:1;background:var(--head);border-bottom:1px solid var(--edge);height:30px;font-size:11.5px;color:var(--muted)}
+.rw{min-height:34px;padding-top:6px;padding-bottom:6px;border-bottom:1px solid var(--soft);border-left:3px solid transparent;padding-left:15px;cursor:pointer;line-height:18px}
+.rw:hover{background:var(--hov)}
+.rw.cur{border-left-color:var(--accent);background:var(--hi)}
+.rw .ko{font-weight:600;word-break:keep-all}
+.rw .en{overflow-wrap:anywhere}
+.rw .en i{font-style:normal;color:var(--muted);margin-left:6px;font-size:12px}
+.rw .k,.rw .g,.rw .n{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rw .g.m{color:#3d6a9a}.rw .g.f{color:#b0476a}
+.grp{padding:12px 18px 4px;font-size:12px;font-weight:700;color:var(--accent);border-bottom:1px solid var(--edge)}
+.empty{padding:40px 18px;text-align:center;color:var(--muted);line-height:22px}
+.empty .sb{display:inline-block;width:auto;margin-top:12px}
+
+/* 오른쪽: 입력·수정 */
+#det{width:320px;flex:none;background:var(--side);border-left:1px solid var(--edge);display:flex;flex-direction:column;min-height:0}
+#det .dh{display:flex;align-items:center;gap:8px;padding:16px 16px 12px;border-bottom:1px solid var(--edge)}
+#det .dh b{flex:1;font-size:14px}
+#dbody{flex:1;overflow:auto;padding:14px 16px}
+.fd{margin-bottom:12px}
+.fd>label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px}
+.fd input,.fd textarea{display:block;width:100%;padding:7px 9px;border:1px solid var(--chip);background:var(--card);outline:0}
+.fd input:focus,.fd textarea:focus{border-color:var(--accent)}
+.fd textarea{resize:vertical;min-height:58px;line-height:19px}
+.fd input.big{font-size:16px;font-weight:600}
+.seg{display:flex}
+.seg button{flex:1;padding:6px 0;border:1px solid var(--chip);background:var(--card);cursor:pointer;font-size:12.5px}
+.seg button+button{margin-left:-1px}
+.seg button.on{position:relative;border-color:var(--accent);color:var(--accent);font-weight:700;background:var(--hi)}
+.cb{position:relative}
+.dd{position:absolute;left:0;right:0;top:100%;margin:-1px 0 0;padding:0;list-style:none;background:var(--card);border:1px solid var(--accent);max-height:220px;overflow:auto;z-index:5}
+.dd li{padding:6px 9px;cursor:pointer}
+.dd li.on,.dd li:hover{background:var(--hi)}
+.dd li.nw{color:var(--accent)}
+#dX{display:none}
+#dfoot{display:flex;gap:6px;padding:10px 16px 12px;border-top:1px solid var(--edge)}
+#dfoot .sb{text-align:center}
+#dfoot .pri{background:var(--ink);border-color:var(--ink);color:#fff}
+#dfoot .pri:hover{opacity:.85;color:#fff}
+.tip{font-size:11.5px;line-height:17px;color:var(--muted);margin:2px 0 0}
+#dmsg{min-height:17px}
+
+/* 국적 관리 */
+.modal{position:fixed;inset:0;background:rgba(20,28,36,.35);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.mbox{width:400px;max-width:100%;max-height:80vh;max-height:80dvh;background:var(--card);border:1px solid #c3ccd5;display:flex;flex-direction:column}
+.mhead{display:flex;align-items:baseline;gap:8px;padding:14px 16px 10px;font-weight:600;font-size:14px}
+.mhead span{font-weight:400;font-size:12px;color:var(--muted)}
+#nlist{list-style:none;margin:0;padding:0;overflow:auto;flex:1;border-top:1px solid var(--edge)}
+#nlist li{display:flex;align-items:center;gap:6px;padding:6px 12px 6px 16px;border-bottom:1px solid var(--soft)}
+#nlist input{flex:1;min-width:0;padding:5px 7px;border:1px solid transparent;background:transparent;outline:0}
+#nlist input:focus{border-color:var(--accent);background:var(--card)}
+#nlist .c{font-size:11.5px;color:var(--muted);width:44px;text-align:right}
+.mini{width:24px;height:24px;padding:0;border:1px solid var(--chip);background:var(--card);cursor:pointer;font-size:11px;line-height:1}
+.mini:hover{border-color:var(--accent);color:var(--accent)}.mini.x:hover{border-color:var(--warn);color:var(--warn)}
+#nadd{margin:10px 16px;padding:7px 9px;border:1px solid var(--chip);background:var(--card);outline:0}
+#nadd:focus{border-color:var(--accent)}
+.mclose{flex:none;border:0;border-top:1px solid var(--edge);background:var(--side);padding:12px;cursor:pointer}
+.mclose:hover{color:var(--accent)}
+
+/* ── 스킨: 포스터 (prps·tdtd와 같은 색) ── */
+body.sk-poster{--ink:#1c3a80;--line:#2a60c6;--muted:#7584ad;--bg:#d1b6ad;--side:#e9e6cf;--edge:#2a60c6;--accent:#2a60c6;--warn:#d9545c;--head:#f8dcd8;--ph:#aab4d4;--card:#f4f2e3;--coral:#ef7f86;--coral2:#e05d68;
+  --hi:#f8dcd8;--hov:rgba(255,255,255,.42);--soft:rgba(42,96,198,.22);--chip:rgba(42,96,198,.45);--onc:#1c3a80;
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .16 0 0 0 0 .38 0 0 0 0 .78 0 0 0 .1 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+.sk-poster .hrt{display:block}.sk-poster .hrt path{fill:var(--coral);stroke:var(--line)}
+.sk-poster .logo{font:900 21px/1 'Arial Black','Helvetica Neue',system-ui,sans-serif;letter-spacing:.03em;color:transparent;-webkit-text-stroke:1.2px var(--line)}
+.sk-poster #side,.sk-poster #det{background:var(--side) var(--grain)}
+.sk-poster #side{border-right:1.5px solid var(--line)}
+.sk-poster #det{border-left:1.5px solid var(--line)}
+.sk-poster #det .dh,.sk-poster #dfoot,.sk-poster #filt{border-color:var(--line);border-width:1.5px}
+.sk-poster .sb,.sk-poster .ch,.sk-poster .seg button{background:transparent;border:1.5px solid var(--line);color:var(--line);font-weight:600}
+.sk-poster .sb:hover,.sk-poster .ch:hover{background:var(--line);color:var(--card)}
+.sk-poster .ch.on,.sk-poster .seg button.on{background:var(--line);color:var(--card)}
+.sk-poster .ch.on small{color:var(--card)}
+.sk-poster .sb.danger:hover{background:var(--coral);border-color:var(--line);color:var(--onc)}
+.sk-poster #dfoot .pri{background:var(--line);border-color:var(--line);color:var(--card);box-shadow:3px 3px 0 var(--coral)}
+.sk-poster #mid{background:var(--card)}
+.sk-poster .hd{border-bottom:1.5px solid var(--line);color:var(--line);font-weight:700}
+.sk-poster .rw.cur{border-left-color:var(--coral)}
+.sk-poster .grp{border-bottom:1.5px solid var(--line)}
+.sk-poster :is(#q,.fd input,.fd textarea,#nadd,#gate input){background:var(--card);border-color:var(--chip)}
+.sk-poster .dd{border:1.5px solid var(--line)}
+.sk-poster #gate .box,.sk-poster .mbox{background:var(--card) var(--grain);border:2px solid var(--line);box-shadow:6px 6px 0 var(--coral)}
+.sk-poster #gate .gb{background:var(--line);color:var(--card);font-weight:800;box-shadow:3px 3px 0 var(--coral)}
+.sk-poster .mclose{background:transparent;border-top:1.5px solid var(--line);color:var(--line);font-weight:600}
+.sk-poster #nlist{border-top:1.5px solid var(--line)}
+.sk-poster .mini{background:transparent;border-color:var(--chip);color:var(--line)}
+.sk-poster .rw .g.m,.sk-poster .rw .g.f{color:var(--ink)}
+/* 포스터 색 바꾸기 — prps·tdtd와 같은 색 */
+body.sk-poster.sk-lemon{--ink:#2e2468;--line:#6b4fc6;--muted:#8a80b4;--bg:#d6cbea;--side:#efe8c9;--edge:#6b4fc6;--accent:#6b4fc6;--warn:#d9545c;--head:#e4dcf3;--ph:#b5acd6;--card:#f8f4de;--coral:#f3cf4b;--coral2:#d9a91c;--hi:#e4dcf3;--soft:rgba(107,79,198,.22);--chip:rgba(107,79,198,.45);--onc:#2e2468;
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .42 0 0 0 0 .31 0 0 0 0 .78 0 0 0 .09 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+body.sk-poster.sk-pista{--ink:#1d4434;--line:#2f7a58;--muted:#7a9a89;--bg:#efc6b4;--side:#dfe9d6;--edge:#2f7a58;--accent:#2f7a58;--warn:#d0573f;--head:#fbdccd;--ph:#a8c0b2;--card:#eff4e6;--coral:#f59c7d;--coral2:#e0775a;--hi:#fbdccd;--soft:rgba(47,122,88,.22);--chip:rgba(47,122,88,.45);--onc:#1d4434;
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .18 0 0 0 0 .48 0 0 0 0 .35 0 0 0 .09 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+body.sk-poster.sk-nana{--ink:#ae116d;--line:#eb068d;--muted:#b07a9c;--bg:#b5e4f8;--side:#e4f3fb;--edge:#eb068d;--accent:#eb068d;--warn:#d6336c;--head:#b5e4f8;--ph:#e3a6c8;--card:#f4f9fc;--coral:#b5e4f8;--coral2:#7fcbee;--hi:#fde0ef;--hov:rgba(255,255,255,.5);--soft:rgba(235,6,141,.18);--chip:rgba(235,6,141,.45);--onc:#ae116d;
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45 0 0 0 0 .72 0 0 0 0 .9 0 0 0 .07 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+body.sk-poster.sk-rose{--ink:#2f4a2a;--line:#a8263a;--muted:#8f8a6a;--bg:#b9c495;--side:#efe6c6;--edge:#a8263a;--accent:#a8263a;--warn:#c0392b;--head:#f4cfc6;--ph:#c4b9a0;--card:#f8f1d9;--coral:#8fa566;--coral2:#6d8a4c;--hi:#f6dcd3;--hov:rgba(255,255,255,.45);--soft:rgba(168,38,58,.18);--chip:rgba(168,38,58,.45);--onc:#1f3320;
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .52 0 0 0 0 .55 0 0 0 0 .3 0 0 0 .09 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+.sk-rose .hrt path{fill:#e0857a}
+body.sk-poster.sk-night{color-scheme:dark;--ink:#f3eedb;--line:#f3a9b6;--muted:#9aa2c8;--bg:#11142a;--side:#181d38;--edge:#f3a9b6;--accent:#f3a9b6;--warn:#ff8f8f;--head:#2b3263;--ph:#5f6894;--card:#1e2444;--coral:#f6d67a;--coral2:#e9bf4f;--hi:#2f3768;--hov:rgba(255,255,255,.06);--soft:rgba(243,169,182,.18);--chip:rgba(243,169,182,.45);--onc:#1e2444;
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 .92 0 0 0 0 .85 0 0 0 .05 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+.sk-night .foot .iconbtn{border-color:var(--ink);color:var(--ink);background:transparent}
+.sk-night .modal{background:rgba(0,0,0,.5)}
+
+/* 휴대폰: 위 한 줄 + 목록, 입력은 아래에서 올라오는 칸 */
+@media (max-width:760px){
+  #app{flex-direction:column}
+  #side{width:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px;padding:8px 10px;border-right:0;border-bottom:1px solid var(--edge)}
+  .sk-poster #side{border-right:0;border-bottom:1.5px solid var(--line)}
+  .info{order:1;flex:1 1 auto;min-width:0;flex-direction:row;align-items:center;gap:10px}
+  #count{margin:0}#status{margin:0}
+  .foot{order:2;margin:0}
+  .menu{order:3;flex-direction:row;width:100%;margin:2px 0 0}
+  .menu .sb{text-align:center;padding:6px 8px}
+  .spacer{display:none}
+  #filt{padding:10px 10px 8px}
+  #dX{display:inline-block}
+  .frow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.frow::-webkit-scrollbar{display:none}
+  .frow .fl{position:sticky;left:0;background:var(--card);align-self:stretch;display:flex;align-items:center;z-index:1}
+  .hd{display:none}
+  .rw{grid-template-columns:1fr auto;gap:2px 10px;padding:8px 10px 8px 7px}
+  .rw .ko{grid-column:1}.rw .n{grid-column:2;grid-row:1;text-align:right}
+  .rw .en{grid-column:1/-1;grid-row:2;font-size:12px}
+  .rw .k,.rw .g{display:none}
+  .rw .ko::after{content:attr(data-kg);margin-left:6px;font-weight:400;font-size:11.5px;color:var(--muted)}
+  .grp{padding:10px 10px 4px}
+  #det{position:fixed;left:0;right:0;bottom:0;width:auto;max-height:86dvh;border-left:0;border-top:1.5px solid var(--edge);box-shadow:0 -6px 18px rgba(0,0,0,.12);z-index:8}
+  .sk-poster #det{border-top-color:var(--line);box-shadow:0 -4px 0 var(--coral)}
+  body:not(.dopen) #det{display:none}
+}
+</style>
+</head>
+<body>
+<div id="gate" hidden>
+  <form class="box" id="gform">
+    <div class="brand"><span class="logo">NMNM</span><svg class="hrt" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.2s-7.6-4.6-10-9.4C.3 8.4 2.3 3.8 6.3 3.8c2.3 0 4 1.3 5.7 3.5 1.7-2.2 3.4-3.5 5.7-3.5 4 0 6 4.6 4.3 8C19.6 16.6 12 21.2 12 21.2z" fill="#ef7f86" stroke="#2a60c6" stroke-width="1.1"/></svg></div>
+    <input id="gEm" type="email" placeholder="이메일" autocomplete="username">
+    <input id="gPw" type="password" placeholder="비밀번호" autocomplete="current-password">
+    <button class="gb" type="submit">로그인</button>
+    <p id="gmsg"></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <aside id="side">
+    <div class="info">
+      <div class="brand"><span class="logo">NMNM</span><svg class="hrt" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.2s-7.6-4.6-10-9.4C.3 8.4 2.3 3.8 6.3 3.8c2.3 0 4 1.3 5.7 3.5 1.7-2.2 3.4-3.5 5.7-3.5 4 0 6 4.6 4.3 8C19.6 16.6 12 21.2 12 21.2z" fill="#ef7f86" stroke="#2a60c6" stroke-width="1.1"/></svg></div>
+      <div id="count"></div>
+      <div id="status"></div>
+    </div>
+    <div class="menu">
+      <button class="sb" id="bAdd">이름 추가</button>
+      <button class="sb" id="bNat">국적 관리</button>
+      <button class="sb danger" id="bOut">로그아웃</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="foot">
+      <button class="iconbtn" id="bRefresh" title="새로고침" aria-label="새로고침"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg></button>
+      <button class="iconbtn" id="bSkin" title="스킨 바꾸기" aria-label="스킨 바꾸기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-.9.7-1.6 1.7-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg></button>
+      <button class="iconbtn" id="bInst" title="앱 설치" aria-label="앱 설치"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M4 20h16"/></svg></button>
+    </div>
+  </aside>
+
+  <main id="mid">
+    <div id="filt">
+      <input id="q" type="search" placeholder="한글·영문·원어·메모로 찾기" autocomplete="off">
+      <div class="frow" id="fKind"></div>
+      <div class="frow" id="fGen"></div>
+      <div class="frow" id="fNat"></div>
+    </div>
+    <div id="list"></div>
+  </main>
+
+  <aside id="det">
+    <div class="dh"><b id="dTitle">이름 추가</b><button class="mini" id="dNew" title="새로 입력" hidden>＋</button><button class="mini" id="dX" title="닫기">✕</button></div>
+    <div id="dbody">
+      <div class="fd"><label>구분</label><div class="seg" id="eKind"><button data-v="sur">성</button><button data-v="given">이름</button></div></div>
+      <div class="fd"><label>성별</label><div class="seg" id="eGen"><button data-v="m">남</button><button data-v="f">여</button><button data-v="u">공용</button></div></div>
+      <div class="fd"><label>국적</label><div class="cb"><input id="eNat" autocomplete="off" placeholder="타이핑해서 고르기 · 없으면 엔터로 새로"><ul class="dd" id="eNatL" hidden></ul></div></div>
+      <div class="fd"><label>한글 표기</label><input id="eKo" class="big" autocomplete="off"></div>
+      <div class="fd"><label>영문 표기</label><input id="eEn" autocomplete="off" spellcheck="false"></div>
+      <div class="fd"><label>원어 표기 <span style="opacity:.7">(영문과 다를 때만 — 러시아어 키릴 문자 등)</span></label><input id="eOr" autocomplete="off" spellcheck="false"></div>
+      <div class="fd"><label>메모</label><textarea id="eMemo" rows="2"></textarea></div>
+      <p class="tip" id="dmsg"></p>
+    </div>
+    <div id="dfoot"><button class="sb danger" id="dDel" hidden>삭제</button><span class="spacer"></span><button class="sb pri" id="dSave">저장</button></div>
+  </aside>
+</div>
+
+<div class="modal" id="natModal" hidden>
+  <div class="mbox" role="dialog" aria-label="국적 관리">
+    <div class="mhead">국적 관리 <span>이름을 고치면 바로 저장 · 고대 로마풍처럼 시대도 여기에</span></div>
+    <ul id="nlist"></ul>
+    <input id="nadd" placeholder="새 국적 이름 · 엔터로 추가" autocomplete="off">
+    <button class="mclose" id="nClose">닫기</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const PX = 'nmnm:';
+  const lsG = k => { try { return localStorage.getItem(PX + k); } catch { return null; } };
+  const lsS = (k, v) => { try { localStorage.setItem(PX + k, v); } catch {} };
+  const KIND = {sur: '성', given: '이름'}, GEN = {m: '남', f: '여', u: '공용'};
+  const coll = new Intl.Collator('ko');
+  const S = {names: [], nats: [], kind: 'all', gen: 'all', nat: new Set(), q: '', cur: null};
+  const natName = id => (S.nats.find(n => n.id === id) || {}).name || '';
+  const status = (t, warn) => { const el = $('#status'); el.textContent = t || ''; el.classList.toggle('warn', !!warn); };
+
+  /* ── 서버 ── */
+  const R = (p, o) => Core.rest(p, o);
+  const post = (t, body) => R(t, {method: 'POST', headers: {Prefer: 'return=representation'}, body: JSON.stringify(body)});
+  const patch = (t, id, body) => R(`${t}?id=eq.${id}`, {method: 'PATCH', headers: {Prefer: 'return=representation'}, body: JSON.stringify(body)});
+  const del = (t, q) => R(`${t}?${q}`, {method: 'DELETE'});
+  async function all(t, order) {
+    const out = [];
+    for (let off = 0; ; off += 1000) {
+      const a = await R(`${t}?select=*&order=${order}&limit=1000&offset=${off}`);
+      out.push(...a); if (a.length < 1000) return out;
+    }
+  }
+  async function load() {
+    status('불러오는 중…');
+    try {
+      [S.nats, S.names] = await Promise.all([all('nmnm_nation', 'sort,name'), all('nmnm_name', 'id')]);
+      status('');
+    } catch (e) { status('불러오지 못했어요', true); alert('불러오지 못했어요: ' + e.message); }
+    sortNames(); renderFilters(); renderList();
+  }
+  const sortNames = () => S.names.sort((a, b) => coll.compare(a.ko, b.ko) || coll.compare(natName(a.nation_id), natName(b.nation_id)) || a.kind.localeCompare(b.kind));
+
+  /* ── 처음: chch 이름으로 시작 ── */
+  async function seed() {
+    const b = $('#bSeed'); if (b) { b.disabled = true; b.textContent = '넣는 중…'; }
+    try {
+      const d = await (await fetch('seed.json', {cache: 'no-cache'})).json();
+      const have = new Map(S.nats.map(n => [n.name, n.id]));
+      const need = d.nations.filter(n => !have.has(n));
+      if (need.length) (await post('nmnm_nation', need.map((name, i) => ({name, sort: S.nats.length + i})))).forEach(n => have.set(n.name, n.id));
+      const rows = d.names.map(([nat, kind, gender, ko, en, orig, memo]) => ({kind, gender, nation_id: have.get(nat) || null, ko, en: en || null, orig: orig || null, memo: memo || null}));
+      for (let i = 0; i < rows.length; i += 500) { status(`넣는 중… ${i} / ${rows.length}`); await post('nmnm_name', rows.slice(i, i + 500)); }
+      await load(); status(`${rows.length.toLocaleString()}개 넣었어요`);
+    } catch (e) { alert('넣지 못했어요: ' + e.message); load(); }
+  }
+
+  /* ── 거르기 ── */
+  function renderFilters() {
+    const cnt = f => S.names.filter(f).length;
+    const chips = (host, label, list, cur, key) => {
+      $(host).innerHTML = `<span class="fl">${label}</span>` + list.map(([v, t, n]) => `<button class="ch${cur(v) ? ' on' : ''}" data-${key}="${esc(v)}">${esc(t)}${n != null ? `<small>${n}</small>` : ''}</button>`).join('');
+    };
+    chips('#fKind', '구분', [['all', '전체'], ['sur', '성', cnt(x => x.kind === 'sur')], ['given', '이름', cnt(x => x.kind === 'given')]], v => v === S.kind, 'k');
+    chips('#fGen', '성별', [['all', '전체'], ['m', '남'], ['f', '여'], ['u', '공용']], v => v === S.gen, 'g');
+    const used = new Set(S.names.map(x => x.nation_id));
+    chips('#fNat', '국적', [['all', '전체']].concat(S.nats.map(n => [n.id, n.name, cnt(x => x.nation_id === n.id)]), used.has(null) ? [['none', '국적 없음', cnt(x => !x.nation_id)]] : []), v => v === 'all' ? !S.nat.size : S.nat.has(v), 'n');
+  }
+  $('#filt').addEventListener('click', e => {
+    const b = e.target.closest('.ch'); if (!b) return;
+    if (b.dataset.k) S.kind = b.dataset.k;
+    if (b.dataset.g) S.gen = b.dataset.g;
+    if (b.dataset.n) { const v = b.dataset.n; if (v === 'all') S.nat.clear(); else S.nat.has(v) ? S.nat.delete(v) : S.nat.add(v); }
+    lsS('f', JSON.stringify({k: S.kind, g: S.gen, n: [...S.nat]}));
+    renderFilters(); renderList(true);
+  });
+  let qT; $('#q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => { S.q = $('#q').value.trim().toLowerCase(); renderList(true); }, 150); });
+  try { const f = JSON.parse(lsG('f') || 'null'); if (f) { S.kind = f.k || 'all'; S.gen = f.g || 'all'; S.nat = new Set(f.n || []); } } catch {}
+
+  /* ── 목록 (한글 가나다순, 첫 자음으로 묶음) ── */
+  const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', MERGE = {ㄲ: 'ㄱ', ㄸ: 'ㄷ', ㅃ: 'ㅂ', ㅆ: 'ㅅ', ㅉ: 'ㅈ'};
+  const cho = s => { const c = (s || '').charCodeAt(0) - 0xAC00; if (c < 0 || c > 11171) return '#'; const j = CHO[Math.floor(c / 588)]; return MERGE[j] || j; };
+  const match = x => (S.kind === 'all' || x.kind === S.kind) && (S.gen === 'all' || x.gender === S.gen)
+    && (!S.nat.size || S.nat.has(x.nation_id || 'none'))
+    && (!S.q || [x.ko, x.en, x.orig, x.memo].some(v => v && v.toLowerCase().includes(S.q)));
+  const rowHTML = x => `<div class="rw${x.id === S.cur ? ' cur' : ''}" data-id="${x.id}"><span class="ko" data-kg="${KIND[x.kind]} · ${GEN[x.gender]}">${esc(x.ko)}</span><span class="en">${esc(x.en || '')}${x.orig ? `<i>${esc(x.orig)}</i>` : ''}</span><span class="k">${KIND[x.kind]}</span><span class="g ${x.gender}">${GEN[x.gender]}</span><span class="n">${esc(natName(x.nation_id))}</span></div>`;
+  function renderList(top) {
+    const L = $('#list'), keep = L.scrollTop;
+    const a = S.names.filter(match);
+    $('#count').textContent = a.length === S.names.length ? `${S.names.length.toLocaleString()}개` : `${a.length.toLocaleString()} / ${S.names.length.toLocaleString()}개`;
+    if (!S.names.length) {
+      L.innerHTML = `<div class="empty">아직 이름이 없어요.<br>캐릭터 메이커(chch)에 들어 있는 이름 1,622개<br>(영국·미국·독일·프랑스·이탈리아·러시아·아이슬란드·북유럽)로 시작할까요?<br><button class="sb" id="bSeed">chch 이름 넣기</button></div>`;
+      $('#bSeed').onclick = seed; return;
+    }
+    let h = '<div class="hd"><span>한글</span><span>영문 · 원어</span><span>구분</span><span>성별</span><span>국적</span></div>', last = '';
+    for (const x of a) { const c = cho(x.ko); if (c !== last) { h += `<div class="grp">${c}</div>`; last = c; } h += rowHTML(x); }
+    if (!a.length) h += '<div class="empty">맞는 이름이 없어요.</div>';
+    L.innerHTML = h;
+    L.scrollTop = top ? 0 : keep;
+  }
+  /* 고를 때는 목록을 다시 그리지 않음 → 스크롤 그대로 */
+  $('#list').addEventListener('click', e => { const r = e.target.closest('.rw'); if (r) openEdit(r.dataset.id); });
+  const markCur = () => document.querySelectorAll('.rw').forEach(r => r.classList.toggle('cur', r.dataset.id === S.cur));
+
+  /* ── 입력·수정 ── */
+  const F = {kind: 'given', gender: 'm', nat: null};
+  const seg = (host, v) => document.querySelectorAll(host + ' button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('#eKind').onclick = e => { const b = e.target.closest('button'); if (b) { F.kind = b.dataset.v; seg('#eKind', F.kind); } };
+  $('#eGen').onclick = e => { const b = e.target.closest('button'); if (b) { F.gender = b.dataset.v; seg('#eGen', F.gender); } };
+  const setNat = id => { F.nat = id; $('#eNat').value = natName(id); };
+  function fill(x) {
+    F.kind = x ? x.kind : F.kind; F.gender = x ? x.gender : F.gender;
+    seg('#eKind', F.kind); seg('#eGen', F.gender); setNat(x ? x.nation_id : F.nat);
+    $('#eKo').value = x ? x.ko : ''; $('#eEn').value = x ? x.en || '' : ''; $('#eOr').value = x ? x.orig || '' : ''; $('#eMemo').value = x ? x.memo || '' : '';
+    $('#dTitle').textContent = x ? '이름 수정' : '이름 추가';
+    $('#dDel').hidden = !x; $('#dNew').hidden = !x; $('#dmsg').textContent = '';
+  }
+  function openEdit(id) {
+    S.cur = id; markCur();
+    fill(S.names.find(x => x.id === id));
+    document.body.classList.add('dopen');
+  }
+  function openNew(focus = true) {
+    S.cur = null; markCur(); fill(null);
+    document.body.classList.add('dopen');
+    if (S.nat.size === 1) { const v = [...S.nat][0]; if (v !== 'none') setNat(v); }   // 국적 하나만 걸러 보고 있으면 그 국적으로
+    if (S.kind !== 'all') { F.kind = S.kind; seg('#eKind', F.kind); }
+    if (focus) $('#eKo').focus();
+  }
+  $('#bAdd').onclick = () => openNew(); $('#dNew').onclick = () => openNew();
+  $('#dX').onclick = () => { document.body.classList.remove('dopen'); S.cur = null; markCur(); if (innerWidth > 760) fill(null); };
+  async function save() {
+    const ko = $('#eKo').value.trim();
+    if (!ko) { $('#eKo').focus(); $('#dmsg').textContent = '한글 표기를 적어 주세요.'; return; }
+    if ($('#eNat').value.trim() && $('#eNat').value.trim() !== natName(F.nat)) F.nat = await natFind($('#eNat').value.trim(), true);
+    if (!$('#eNat').value.trim()) F.nat = null;
+    const body = {kind: F.kind, gender: F.gender, nation_id: F.nat, ko, en: $('#eEn').value.trim() || null, orig: $('#eOr').value.trim() || null, memo: $('#eMemo').value.trim() || null};
+    const dup = S.names.find(x => x.id !== S.cur && x.ko === ko && x.kind === body.kind && x.nation_id === body.nation_id && x.gender === body.gender);
+    if (dup && !confirm(`'${ko}'(${KIND[body.kind]} · ${GEN[body.gender]} · ${natName(body.nation_id) || '국적 없음'})이 이미 있어요. 그래도 저장할까요?`)) return;
+    $('#dSave').disabled = true;
+    try {
+      if (S.cur) {
+        const [r] = await patch('nmnm_name', S.cur, {...body, updated_at: new Date().toISOString()});
+        S.names[S.names.findIndex(x => x.id === S.cur)] = r;
+        sortNames(); renderFilters(); renderList(); markCur();
+        $('#dmsg').textContent = '저장했어요.';
+      } else {
+        const [r] = await post('nmnm_name', body);
+        S.names.push(r); sortNames(); renderFilters(); renderList();
+        fill(null); $('#dmsg').textContent = `'${r.ko}' 추가했어요. 이어서 적어도 돼요.`; $('#eKo').focus();
+      }
+    } catch (e) { $('#dmsg').textContent = '저장하지 못했어요: ' + e.message; }
+    $('#dSave').disabled = false;
+  }
+  $('#dSave').onclick = save;
+  ['#eKo', '#eEn', '#eOr'].forEach(s => $(s).addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); save(); } }));
+  $('#eMemo').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); } });
+  $('#dDel').onclick = async () => {
+    const x = S.names.find(n => n.id === S.cur); if (!x || !confirm(`'${x.ko}'을(를) 지울까요?`)) return;
+    try { await del('nmnm_name', `id=eq.${x.id}`); S.names = S.names.filter(n => n.id !== x.id); S.cur = null; renderFilters(); renderList(); openNew(false); $('#dmsg').textContent = `'${x.ko}' 지웠어요.`; }
+    catch (e) { alert('지우지 못했어요: ' + e.message); }
+  };
+
+  /* 국적 칸: 타이핑해서 고르기, 없으면 엔터로 새 국적 */
+  async function natFind(name, create) {
+    const n = S.nats.find(x => x.name === name); if (n) return n.id;
+    if (!create) return null;
+    const [r] = await post('nmnm_nation', {name, sort: S.nats.length});
+    S.nats.push(r); renderFilters(); return r.id;
+  }
+  let ddI = 0;
+  function dd() {
+    const v = $('#eNat').value.trim(), L = $('#eNatL');
+    const a = S.nats.filter(n => !v || n.name.includes(v));
+    const items = a.map(n => `<li data-id="${n.id}">${esc(n.name)}</li>`);
+    if (v && !S.nats.some(n => n.name === v)) items.push(`<li class="nw" data-new="1">'${esc(v)}' 새 국적으로 추가 (엔터)</li>`);
+    L.innerHTML = items.join(''); L.hidden = !items.length;
+    ddI = Math.min(ddI, items.length - 1); [...L.children].forEach((li, i) => li.classList.toggle('on', i === ddI));
+  }
+  async function ddPick(li) {
+    $('#eNatL').hidden = true;
+    if (!li) return;
+    if (li.dataset.new) { try { setNat(await natFind($('#eNat').value.trim(), true)); } catch (e) { alert(e.message); } }
+    else setNat(li.dataset.id);
+    $('#eKo').focus();
+  }
+  $('#eNat').addEventListener('focus', () => { ddI = 0; dd(); });
+  $('#eNat').addEventListener('input', () => { ddI = 0; dd(); });
+  $('#eNat').addEventListener('blur', () => setTimeout(() => { $('#eNatL').hidden = true; if (!$('#eNat').value.trim()) F.nat = null; }, 150));
+  $('#eNat').addEventListener('keydown', e => {
+    const L = $('#eNatL'), n = L.children.length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (L.hidden) dd(); ddI = (ddI + (e.key === 'ArrowDown' ? 1 : -1) + n) % Math.max(n, 1); [...L.children].forEach((li, i) => li.classList.toggle('on', i === ddI)); L.children[ddI]?.scrollIntoView({block: 'nearest'}); }
+    else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const v = $('#eNat').value.trim(); if (!v) { F.nat = null; L.hidden = true; return; } const exact = S.nats.find(x => x.name === v); ddPick(exact ? {dataset: {id: exact.id}} : L.children[ddI]); }
+    else if (e.key === 'Escape') L.hidden = true;
+  });
+  $('#eNatL').addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); ddPick(li); } });
+
+  /* ── 국적 관리 ── */
+  function natRender() {
+    const c = id => S.names.filter(x => x.nation_id === id).length;
+    $('#nlist').innerHTML = S.nats.map((n, i) => `<li data-id="${n.id}"><input value="${esc(n.name)}"><span class="c">${c(n.id)}개</span><button class="mini" data-m="-1" title="위로"${i ? '' : ' disabled'}>▲</button><button class="mini" data-m="1" title="아래로"${i < S.nats.length - 1 ? '' : ' disabled'}>▼</button><button class="mini x" data-x="1" title="지우기">✕</button></li>`).join('') || '<li style="color:var(--muted)">아직 국적이 없어요.</li>';
+  }
+  $('#bNat').onclick = () => { natRender(); $('#natModal').hidden = false; };
+  $('#nClose').onclick = () => { $('#natModal').hidden = true; renderFilters(); renderList(); };
+  $('#natModal').addEventListener('click', e => { if (e.target.id === 'natModal') $('#nClose').click(); });
+  $('#nlist').addEventListener('change', async e => {
+    const li = e.target.closest('li'), n = S.nats.find(x => x.id === li?.dataset.id); if (!n) return;
+    const v = e.target.value.trim();
+    if (!v || v === n.name) { e.target.value = n.name; return; }
+    if (S.nats.some(x => x.name === v)) { alert(`'${v}'은(는) 이미 있어요.`); e.target.value = n.name; return; }
+    try { await patch('nmnm_nation', n.id, {name: v}); n.name = v; status('국적 이름을 고쳤어요'); } catch (er) { alert(er.message); e.target.value = n.name; }
+  });
+  $('#nlist').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) e.target.blur(); });
+  $('#nlist').addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const id = b.closest('li').dataset.id, i = S.nats.findIndex(x => x.id === id), n = S.nats[i];
+    if (b.dataset.m) {
+      const j = i + +b.dataset.m; [S.nats[i], S.nats[j]] = [S.nats[j], S.nats[i]];
+      natRender();
+      try { await Promise.all(S.nats.map((x, k) => x.sort !== k ? (x.sort = k, patch('nmnm_nation', x.id, {sort: k})) : null)); } catch (er) { alert(er.message); }
+    } else if (b.dataset.x) {
+      const c = S.names.filter(x => x.nation_id === id).length;
+      if (!confirm(c ? `'${n.name}'을(를) 지울까요?\n이 국적인 이름 ${c}개는 지워지지 않고 '국적 없음'이 돼요.` : `'${n.name}'을(를) 지울까요?`)) return;
+      try { await del('nmnm_nation', `id=eq.${id}`); S.nats.splice(i, 1); S.names.forEach(x => { if (x.nation_id === id) x.nation_id = null; }); S.nat.delete(id); natRender(); }
+      catch (er) { alert(er.message); }
+    }
+  });
+  $('#nadd').addEventListener('keydown', async e => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    const v = e.target.value.trim(); if (!v) return;
+    if (S.nats.some(x => x.name === v)) { alert(`'${v}'은(는) 이미 있어요.`); return; }
+    try { await natFind(v, true); e.target.value = ''; natRender(); } catch (er) { alert(er.message); }
+  });
+
+  /* ── 스킨 (prps·tdtd와 같은 7가지, 이 기기에 기억) ── */
+  const SKINS = [['basic','기본','#f6f8fa'], ['poster','포스터','#e9e6cf'], ['lemon','레몬','#efe8c9',1], ['pista','피스타치오','#dfe9d6',1], ['nana','나나','#e4f3fb',1], ['rose','장미','#efe6c6',1], ['night','미드나잇','#181d38',1]];
+  function setSkin(k) {
+    if (!SKINS.some(x => x[0] === k)) k = 'basic';
+    const cur = SKINS.find(x => x[0] === k);
+    SKINS.forEach(x => document.body.classList.toggle('sk-' + x[0], x[0] === k || (x[0] === 'poster' && !!cur[3])));
+    lsS('skin', k); document.querySelector('meta[name=theme-color]').content = cur[2];
+    return k;
+  }
+  setSkin(lsG('skin') || 'basic');
+  $('#bSkin').onclick = () => { const i = SKINS.findLastIndex(x => document.body.classList.contains('sk-' + x[0])); const k = setSkin(SKINS[(i + 1) % SKINS.length][0]); status('스킨: ' + SKINS.find(x => x[0] === k)[1]); };
+
+  /* ── 설치·새로고침·로그아웃 ── */
+  let dp = null;
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  $('#bInst').hidden = !!standalone;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); dp = e; });
+  addEventListener('appinstalled', () => { dp = null; $('#bInst').hidden = true; });
+  $('#bInst').onclick = async () => {
+    if (dp) { dp.prompt(); await dp.userChoice; dp = null; return; }
+    let had = false; try { had = navigator.getInstalledRelatedApps && (await navigator.getInstalledRelatedApps()).length > 0; } catch {}
+    alert((had ? 'NMNM이 이미 이 기기에 설치돼 있어요.\n' : '') + '지금은 바로 설치할 수 없어요.\n이미 깔려 있다면 기존 NMNM을 지우고 이 페이지를 새로고침하면 설치 버튼이 동작해요.\n아이폰은 공유 → 홈 화면에 추가를 눌러 주세요.');
+  };
+  $('#bRefresh').onclick = () => location.reload();
+  $('#bOut').onclick = async () => { if (!confirm('로그아웃할까요? (다른 앱도 같이 로그아웃돼요)')) return; await Core.logout(); location.reload(); };
+
+  /* ── 시작 ── */
+  function gate() { $('#gate').hidden = false; $('#app').hidden = true; setTimeout(() => $('#gEm').focus(), 50); }
+  $('#gform').onsubmit = async e => {
+    e.preventDefault(); $('#gmsg').textContent = '';
+    try { await Core.login($('#gEm').value.trim(), $('#gPw').value); start(); } catch (er) { $('#gmsg').textContent = er.message; }
+  };
+  function start() {
+    if (!window.Core) { document.body.innerHTML = '<p style="padding:24px">공용 파일(core.v1.js)을 불러오지 못했어요. 새로고침해 주세요.</p>'; return; }
+    if (!Core.ses()) return gate();
+    $('#gate').hidden = true; $('#app').hidden = false;
+    if (innerWidth > 760) openNew(false);
+    load();
+  }
+  start();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "id": "nmnm",
+  "name": "NMNM 인명사전",
+  "short_name": "NMNM",
+  "description": "나라별 성·이름과 원어 표기",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e9edf1",
+  "theme_color": "#f6f8fa",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "related_applications": [
+    { "platform": "webapp", "url": "https://jjojjolonglong-sudo.github.io/nmnm/manifest.webmanifest" }
+  ]
+}
