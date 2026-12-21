@@ -27,3 +27,6 @@ alter table nmnm_nation enable row level security;
 alter table nmnm_name enable row level security;
 create policy nmnm_nation_own on nmnm_nation for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy nmnm_name_own on nmnm_name for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- 2026-12-21 출처 칸 추가 (커넥터로 실행함)
+alter table public.nmnm_name add column if not exists source text;
