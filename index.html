@@ -40,7 +40,7 @@ button,input,select,textarea{font:inherit;color:inherit;border-radius:0}
 #count{margin-top:12px;font-size:13px;line-height:18px;font-weight:600}
 #status{margin-top:4px;font-size:11px;line-height:16px;color:var(--muted);white-space:nowrap}
 #status.warn{color:var(--warn)}
-.menu{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:16px}
+.menu{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:16px}
 .menu .sb{text-align:center}
 .sb.on{border-color:var(--accent);color:var(--accent);font-weight:700;background:var(--hi)}
 .sb{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--chip);padding:8px 10px;font-size:13px;line-height:18px;cursor:pointer;white-space:nowrap}
@@ -109,6 +109,21 @@ button,input,select,textarea{font:inherit;color:inherit;border-radius:0}
 #dfoot .pri:hover{opacity:.85;color:#fff}
 .tip{font-size:11.5px;line-height:17px;color:var(--muted);margin:2px 0 0}
 #dmsg{min-height:17px}
+/* 풀네임 조각: 눌러서 성 ↔ 이름 */
+.parts{display:flex;flex-wrap:wrap;gap:6px}
+.pt{min-width:58px;padding:5px 9px 4px;border:1px solid var(--chip);background:var(--card);cursor:pointer;text-align:center;line-height:16px;color:var(--ink)}
+.pt b{display:block;font-size:13px}.pt i{display:block;font-style:normal;font-size:11px;color:var(--muted)}
+.pt em{display:block;margin-top:3px;font-style:normal;font-size:11px;font-weight:700;color:var(--accent)}
+.pt.sur{border-color:var(--accent);background:var(--hi)}
+.pt:hover{border-color:var(--accent)}
+.pats{margin-top:6px}
+.pat{display:flex;gap:4px;align-items:center;margin-top:4px;font-size:11.5px;color:var(--muted)}
+.pat span{flex:none;white-space:nowrap}
+.fd .pat input{flex:1;min-width:0;width:auto;display:inline-block;padding:4px 6px}
+#eUsed{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+#eUsed button{padding:2px 0;border:0;background:none;color:var(--accent);cursor:pointer;text-align:left;font-size:13px}
+#eUsed button:hover{text-decoration:underline}
+#eUsed small{color:var(--muted);margin-left:6px}
 
 /* 국적 관리 */
 #npane{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -137,6 +152,8 @@ body.sk-poster{--ink:#1c3a80;--line:#2a60c6;--muted:#7584ad;--bg:#d1b6ad;--side:
 .sk-poster .sb:hover,.sk-poster .ch:hover{background:var(--line);color:var(--card)}
 .sk-poster .ch.on,.sk-poster .seg button.on{background:var(--line);color:var(--card)}
 .sk-poster .ch.on small{color:var(--card)}
+.sk-poster .pt{background:transparent;border:1.5px solid var(--line);color:var(--line)}
+.sk-poster .pt.sur{background:var(--line);color:var(--card)}.sk-poster .pt.sur i,.sk-poster .pt.sur em{color:var(--card)}
 .sk-poster .sb.danger:hover{background:var(--coral);border-color:var(--line);color:var(--onc)}
 .sk-poster #dfoot .pri{background:var(--line);border-color:var(--line);color:var(--card);box-shadow:3px 3px 0 var(--coral)}
 .sk-poster #mid{background:var(--card)}
@@ -219,6 +236,7 @@ body.sk-poster.sk-night{color-scheme:dark;--ink:#f3eedb;--line:#f3a9b6;--muted:#
       </div>
       <div class="menu">
         <button class="sb" id="bAdd">이름 추가</button>
+        <button class="sb" id="bFull">풀네임 추가</button>
         <button class="sb" id="bNat">국적 관리</button>
       </div>
     </div>
@@ -226,14 +244,16 @@ body.sk-poster.sk-night{color-scheme:dark;--ink:#f3eedb;--line:#f3a9b6;--muted:#
     <section id="det">
       <div class="dh"><b id="dTitle">이름 추가</b><button class="mini" id="dNew" title="새로 입력" hidden>＋</button><button class="mini" id="dX" title="닫기">✕</button></div>
       <div id="dbody">
-        <div class="fd"><label>구분</label><div class="seg" id="eKind"><button data-v="sur">성</button><button data-v="given">이름</button></div></div>
+        <div class="fd" id="fdKind"><label>구분</label><div class="seg" id="eKind"><button data-v="sur">성</button><button data-v="given">이름</button></div></div>
         <div class="fd"><label>성별</label><div class="seg" id="eGen"><button data-v="m">남</button><button data-v="f">여</button><button data-v="u">공용</button></div></div>
         <div class="fd"><label>국적</label><div class="cb"><input id="eNat" autocomplete="off" placeholder=""><ul class="dd" id="eNatL" hidden></ul></div></div>
-        <div class="fd"><label>한글 표기</label><input id="eKo" class="big" autocomplete="off"></div>
-        <div class="fd"><label>영문 표기</label><input id="eEn" autocomplete="off" spellcheck="false"></div>
-        <div class="fd"><label>원어 표기</label><input id="eOr" autocomplete="off" spellcheck="false"></div>
+        <div class="fd"><label id="lKo">한글 표기</label><input id="eKo" class="big" autocomplete="off"></div>
+        <div class="fd"><label id="lEn">영문 표기</label><input id="eEn" autocomplete="off" spellcheck="false"></div>
+        <div class="fd"><label id="lOr">원어 표기</label><input id="eOr" autocomplete="off" spellcheck="false"></div>
+        <div class="fd" id="fdParts" hidden><label>성 · 이름</label><div class="parts" id="eParts"></div><div class="pats" id="ePats"></div></div>
         <div class="fd"><label>출처</label><input id="eSrc" autocomplete="off" list="srcL"><datalist id="srcL"></datalist></div>
         <div class="fd"><label>메모</label><textarea id="eMemo" rows="2"></textarea></div>
+        <div class="fd" id="fdUsed" hidden><label>들어간 풀네임</label><div id="eUsed"></div></div>
         <p class="tip" id="dmsg"></p>
       </div>
       <div id="dfoot"><button class="sb danger" id="dDel" hidden>삭제</button><span class="spacer"></span><button class="sb pri" id="dSave">저장</button></div>
@@ -253,6 +273,7 @@ body.sk-poster.sk-night{color-scheme:dark;--ink:#f3eedb;--line:#f3a9b6;--muted:#
 
   <main id="mid">
     <div id="filt">
+      <div class="frow" id="fView"></div>
       <input id="q" type="search" placeholder="한글·영문·원어·메모·출처로 찾기" autocomplete="off">
       <div class="frow" id="fKind"></div>
       <div class="frow" id="fGen"></div>
@@ -271,7 +292,7 @@ body.sk-poster.sk-night{color-scheme:dark;--ink:#f3eedb;--line:#f3a9b6;--muted:#
   const lsS = (k, v) => { try { localStorage.setItem(PX + k, v); } catch {} };
   const KIND = {sur: '성', given: '이름'}, GEN = {m: '남', f: '여', u: '공용'};
   const coll = new Intl.Collator('ko');
-  const S = {names: [], nats: [], kind: 'all', gen: 'all', nat: new Set(), q: '', cur: null};
+  const S = {names: [], fulls: [], view: 'name', mode: 'name', nats: [], kind: 'all', gen: 'all', nat: new Set(), q: '', cur: null};
   const natName = id => (S.nats.find(n => n.id === id) || {}).name || '';
   const status = (t, warn) => { const el = $('#status'); el.textContent = t || ''; el.classList.toggle('warn', !!warn); };
 
@@ -290,14 +311,15 @@ body.sk-poster.sk-night{color-scheme:dark;--ink:#f3eedb;--line:#f3a9b6;--muted:#
   async function load() {
     status('불러오는 중…');
     try {
-      [S.nats, S.names] = await Promise.all([all('nmnm_nation', 'sort,name'), all('nmnm_name', 'id')]);
+      [S.nats, S.names, S.fulls] = await Promise.all([all('nmnm_nation', 'sort,name'), all('nmnm_name', 'id'), all('nmnm_full', 'id')]);
       status('');
     } catch (e) {
       if (!Core.ses()) { $('#gmsg').textContent = '로그인이 풀렸어요. 다시 로그인해 주세요.'; return gate(); }   // 로그인 열쇠가 무효면 바로 로그인 화면으로
       status('불러오지 못했어요', true); alert('불러오지 못했어요: ' + e.message);
     }
-    sortNames(); renderFilters(); renderList();
+    sortNames(); sortFulls(); renderFilters(); renderList();
   }
+  const sortFulls = () => S.fulls.sort((a, b) => coll.compare(a.ko, b.ko));
   const sortNames = () => S.names.sort((a, b) => coll.compare(a.ko, b.ko) || coll.compare(natName(a.nation_id), natName(b.nation_id)) || a.kind.localeCompare(b.kind));
 
   /* ── 처음: chch 이름으로 시작 ── */
@@ -315,18 +337,22 @@ body.sk-poster.sk-night{color-scheme:dark;--ink:#f3eedb;--line:#f3a9b6;--muted:#
   }
 
   /* ── 거르기 ── */
+  const LIST = () => S.view === 'full' ? S.fulls : S.names;
   function renderFilters() {
-    const cnt = f => S.names.filter(f).length;
+    const cnt = f => LIST().filter(f).length;
+    $('#fView').innerHTML = `<span class="fl">보기</span><button class="ch${S.view === 'name' ? ' on' : ''}" data-v="name">성 · 이름<small>${S.names.length}</small></button><button class="ch${S.view === 'full' ? ' on' : ''}" data-v="full">풀네임<small>${S.fulls.length}</small></button>`;
+    $('#fKind').hidden = S.view === 'full';
     const chips = (host, label, list, cur, key) => {
       $(host).innerHTML = `<span class="fl">${label}</span>` + list.map(([v, t, n]) => `<button class="ch${cur(v) ? ' on' : ''}" data-${key}="${esc(v)}">${esc(t)}${n != null ? `<small>${n}</small>` : ''}</button>`).join('');
     };
     chips('#fKind', '구분', [['all', '전체'], ['sur', '성', cnt(x => x.kind === 'sur')], ['given', '이름', cnt(x => x.kind === 'given')]], v => v === S.kind, 'k');
     chips('#fGen', '성별', [['all', '전체'], ['m', '남'], ['f', '여'], ['u', '공용']], v => v === S.gen, 'g');
-    const used = new Set(S.names.map(x => x.nation_id));
+    const used = new Set(LIST().map(x => x.nation_id));
     chips('#fNat', '국적', [['all', '전체']].concat(S.nats.map(n => [n.id, n.name, cnt(x => x.nation_id === n.id)]), used.has(null) ? [['none', '국적 없음', cnt(x => !x.nation_id)]] : []), v => v === 'all' ? !S.nat.size : S.nat.has(v), 'n');
   }
   $('#filt').addEventListener('click', e => {
     const b = e.target.closest('.ch'); if (!b) return;
+    if (b.dataset.v) { S.view = b.dataset.v; lsS('v', S.view); }
     if (b.dataset.k) S.kind = b.dataset.k;
     if (b.dataset.g) S.gen = b.dataset.g;
     if (b.dataset.n) { const v = b.dataset.n; if (v === 'all') S.nat.clear(); else S.nat.has(v) ? S.nat.delete(v) : S.nat.add(v); }
@@ -334,19 +360,27 @@ body.sk-poster.sk-night{color-scheme:dark;--ink:#f3eedb;--line:#f3a9b6;--muted:#
     renderFilters(); renderList(true);
   });
   let qT; $('#q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => { S.q = $('#q').value.trim().toLowerCase(); renderList(true); }, 150); });
+  S.view = lsG('v') === 'full' ? 'full' : 'name';
   try { const f = JSON.parse(lsG('f') || 'null'); if (f) { S.kind = f.k || 'all'; S.gen = f.g || 'all'; S.nat = new Set(f.n || []); } } catch {}
 
   /* ── 목록 (한글 가나다순, 첫 자음으로 묶음) ── */
   const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', MERGE = {ㄲ: 'ㄱ', ㄸ: 'ㄷ', ㅃ: 'ㅂ', ㅆ: 'ㅅ', ㅉ: 'ㅈ'};
   const cho = s => { const c = (s || '').charCodeAt(0) - 0xAC00; if (c < 0 || c > 11171) return '#'; const j = CHO[Math.floor(c / 588)]; return MERGE[j] || j; };
-  const match = x => (S.kind === 'all' || x.kind === S.kind) && (S.gen === 'all' || x.gender === S.gen)
+  const match = x => (S.view === 'full' || S.kind === 'all' || x.kind === S.kind) && (S.gen === 'all' || x.gender === S.gen)
     && (!S.nat.size || S.nat.has(x.nation_id || 'none'))
     && (!S.q || [x.ko, x.en, x.orig, x.memo, x.source].some(v => v && v.toLowerCase().includes(S.q)));
   const rowHTML = x => `<div class="rw${x.id === S.cur ? ' cur' : ''}" data-id="${x.id}"><span class="ko" data-kg="${KIND[x.kind]} · ${GEN[x.gender]}">${esc(x.ko)}</span><span class="en">${esc(x.en || '')}${x.orig ? `<i>${esc(x.orig)}</i>` : ''}</span><span class="k">${KIND[x.kind]}</span><span class="g ${x.gender}">${GEN[x.gender]}</span><span class="n">${esc(natName(x.nation_id))}</span><span class="s" title="${esc(x.source || '')}">${esc(x.source || '')}</span></div>`;
+  const fullRowHTML = x => `<div class="rw${x.id === S.cur ? ' cur' : ''}" data-id="${x.id}" data-f="1"><span class="ko" data-kg="${GEN[x.gender]}">${esc(x.ko)}</span><span class="en">${esc(x.en || '')}${x.orig ? `<i>${esc(x.orig)}</i>` : ''}</span><span class="k"></span><span class="g ${x.gender}">${GEN[x.gender]}</span><span class="n">${esc(natName(x.nation_id))}</span><span class="s" title="${esc(x.source || '')}">${esc(x.source || '')}</span></div>`;
   function renderList(top) {
     const L = $('#list'), keep = L.scrollTop;
-    const a = S.names.filter(match);
-    $('#count').textContent = a.length === S.names.length ? `${S.names.length.toLocaleString()}개` : `${a.length.toLocaleString()} / ${S.names.length.toLocaleString()}개`;
+    const full = S.view === 'full', base = LIST(), a = base.filter(match);
+    $('#count').textContent = (full ? '풀네임 ' : '') + (a.length === base.length ? `${base.length.toLocaleString()}개` : `${a.length.toLocaleString()} / ${base.length.toLocaleString()}개`);
+    if (full) {
+      let h = '<div class="hd"><span>풀네임</span><span>영문 · 원어</span><span></span><span>성별</span><span>국적</span><span>출처</span></div>', last = '';
+      for (const x of a) { const c = cho(x.ko); if (c !== last) { h += `<div class="grp">${c}</div>`; last = c; } h += fullRowHTML(x); }
+      if (!a.length) h += `<div class="empty">${S.fulls.length ? '맞는 풀네임이 없어요.' : '아직 풀네임이 없어요.<br>왼쪽 위 「풀네임 추가」로 넣으면 성·이름도 같이 들어가요.'}</div>`;
+      L.innerHTML = h; L.scrollTop = top ? 0 : keep; return;
+    }
     if (!S.names.length) {
       L.innerHTML = `<div class="empty">아직 이름이 없어요.<br>캐릭터 메이커(chch)에 들어 있는 이름 1,622개<br>(영국·미국·독일·프랑스·이탈리아·러시아·아이슬란드·북유럽)로 시작할까요?<br><button class="sb" id="bSeed">chch 이름 넣기</button></div>`;
       $('#bSeed').onclick = seed; return;
@@ -358,22 +392,36 @@ body.sk-poster.sk-night{color-scheme:dark;--ink:#f3eedb;--line:#f3a9b6;--muted:#
     L.scrollTop = top ? 0 : keep;
   }
   /* 고를 때는 목록을 다시 그리지 않음 → 스크롤 그대로 */
-  $('#list').addEventListener('click', e => { const r = e.target.closest('.rw'); if (r) openEdit(r.dataset.id); });
+  $('#list').addEventListener('click', e => { const r = e.target.closest('.rw'); if (r) (r.dataset.f ? openFull : openEdit)(r.dataset.id); });
   const markCur = () => document.querySelectorAll('.rw').forEach(r => r.classList.toggle('cur', r.dataset.id === S.cur));
 
   /* ── 입력·수정 ── */
   const F = {kind: 'given', gender: 'm', nat: null};
   const seg = (host, v) => document.querySelectorAll(host + ' button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   $('#eKind').onclick = e => { const b = e.target.closest('button'); if (b) { F.kind = b.dataset.v; seg('#eKind', F.kind); } };
-  $('#eGen').onclick = e => { const b = e.target.closest('button'); if (b) { F.gender = b.dataset.v; seg('#eGen', F.gender); } };
-  const setNat = id => { F.nat = id; $('#eNat').value = natName(id); };
+  $('#eGen').onclick = e => { const b = e.target.closest('button'); if (b) { F.gender = b.dataset.v; seg('#eGen', F.gender); if (S.mode === 'full') renderParts(); } };
+  const setNat = id => { F.nat = id; $('#eNat').value = natName(id); if (S.mode === 'full') renderParts(); };
+  /* 이름 칸 ↔ 풀네임 칸: 같은 양식을 같이 씀 */
+  function mode(m) {
+    S.mode = m; const full = m === 'full';
+    $('#fdKind').hidden = full; if (!full) $('#fdParts').hidden = true;
+    $('#lKo').textContent = full ? '한글 풀네임' : '한글 표기';
+    $('#lEn').textContent = full ? '영문 풀네임' : '영문 표기';
+    $('#lOr').textContent = full ? '원어 풀네임' : '원어 표기';
+    $('#dSave').textContent = full ? '저장 및 추출' : '저장';
+    if (!full) $('#fdUsed').hidden = true;
+  }
+  const srcList = () => { $('#srcL').innerHTML = [...new Set(S.names.concat(S.fulls).map(n => n.source).filter(Boolean))].map(v => `<option value="${esc(v)}">`).join(''); };
   function fill(x) {
+    mode('name');
     F.kind = x ? x.kind : F.kind; F.gender = x ? x.gender : F.gender;
     seg('#eKind', F.kind); seg('#eGen', F.gender); setNat(x ? x.nation_id : F.nat);
     $('#eKo').value = x ? x.ko : ''; $('#eEn').value = x ? x.en || '' : ''; $('#eOr').value = x ? x.orig || '' : ''; $('#eMemo').value = x ? x.memo || '' : '';
     if (x) $('#eSrc').value = x.source || ''; else if (S.cur0) $('#eSrc').value = '';   // 새로 넣을 땐 방금 쓴 출처 유지
-    S.cur0 = !!x;
-    $('#srcL').innerHTML = [...new Set(S.names.map(n => n.source).filter(Boolean))].map(v => `<option value="${esc(v)}">`).join('');
+    S.cur0 = !!x; srcList();
+    const used = x ? S.fulls.filter(f => (f.parts || []).some(p => p.name_id === x.id)) : [];
+    $('#fdUsed').hidden = !used.length;
+    $('#eUsed').innerHTML = used.map(f => `<button data-id="${f.id}">${esc(f.ko)}${f.source ? `<small>${esc(f.source)}</small>` : ''}</button>`).join('');
     pane('name', x ? '이름 수정' : '이름 추가');
     $('#dDel').hidden = !x; $('#dNew').hidden = !x; $('#dmsg').textContent = '';
   }
@@ -389,8 +437,9 @@ body.sk-poster.sk-night{color-scheme:dark;--ink:#f3eedb;--line:#f3a9b6;--muted:#
     if (S.kind !== 'all') { F.kind = S.kind; seg('#eKind', F.kind); }
     if (focus) $('#eKo').focus();
   }
-  $('#bAdd').onclick = () => openNew(); $('#dNew').onclick = () => openNew();
-  $('#dX').onclick = () => { document.body.classList.remove('dopen'); if (S.pane === 'nat') { renderFilters(); renderList(); } S.cur = null; markCur(); if (innerWidth > 760) fill(null); };
+  $('#bAdd').onclick = () => openNew(); $('#dNew').onclick = () => S.mode === 'full' ? openNewFull() : openNew();
+  $('#eUsed').onclick = e => { const b = e.target.closest('button'); if (b) openFull(b.dataset.id); };
+  $('#dX').onclick = () => { document.body.classList.remove('dopen'); if (S.pane === 'nat') { renderFilters(); renderList(); } S.cur = null; markCur(); if (innerWidth > 760) (S.mode === 'full' ? fillFull : fill)(null); };
   async function save() {
     const ko = $('#eKo').value.trim();
     if (!ko) { $('#eKo').focus(); $('#dmsg').textContent = '한글 표기를 적어 주세요.'; return; }
@@ -414,14 +463,151 @@ body.sk-poster.sk-night{color-scheme:dark;--ink:#f3eedb;--line:#f3a9b6;--muted:#
     } catch (e) { $('#dmsg').textContent = '저장하지 못했어요: ' + e.message; }
     $('#dSave').disabled = false;
   }
-  $('#dSave').onclick = save;
-  ['#eKo', '#eEn', '#eOr', '#eSrc'].forEach(s => $(s).addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); save(); } }));
-  $('#eMemo').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); } });
+  $('#dSave').onclick = () => S.mode === 'full' ? saveFull() : save();
+  ['#eKo', '#eEn', '#eOr', '#eSrc'].forEach(s => $(s).addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('#dSave').onclick(); } }));
+  $('#eMemo').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('#dSave').onclick(); } });
   $('#dDel').onclick = async () => {
+    if (S.mode === 'full') return delFull();
     const x = S.names.find(n => n.id === S.cur); if (!x || !confirm(`'${x.ko}'을(를) 지울까요?`)) return;
     try { await del('nmnm_name', `id=eq.${x.id}`); S.names = S.names.filter(n => n.id !== x.id); S.cur = null; renderFilters(); renderList(); openNew(false); $('#dmsg').textContent = `'${x.ko}' 지웠어요.`; }
     catch (e) { alert('지우지 못했어요: ' + e.message); }
   };
+
+
+  /* ── 풀네임: 띄어쓰기로 조각 → 성/이름 고르기 → 저장하면 조각도 이름 표에 ── */
+  const toks = v => (v || '').trim().split(/\s+/).filter(Boolean);
+  const isRu = () => /러시아/.test(natName(F.nat)) || /[\u0400-\u04FF]/.test($('#eOr').value);
+  function defKinds(n, k = [], en = []) {
+    const nm = natName(F.nat);
+    if (isRu() && n > 1) {   // 러시아: 부칭(…비치·…브나)은 이름, 나머지 마지막이 성
+      const pat = Array.from({length: n}, (_, i) => i > 0 && (en[i] ? PAT_EN.test(en[i]) : PAT_KO.test(k[i] || '')));
+      let last = -1; for (let i = n - 1; i >= 0; i--) if (!pat[i]) { last = i; break; }
+      return Array.from({length: n}, (_, i) => i === last && i > 0 ? 'sur' : 'given');
+    }
+    if (n <= 1) return Array(n).fill('given');
+    if (/한국|조선|중국|일본|헝가리|베트남|대만|몽골/.test(nm)) return Array.from({length: n}, (_, i) => i ? 'given' : 'sur');
+    if (/스페인|포르투갈|멕시코|브라질|아르헨|라틴/.test(nm) && n >= 3) return Array.from({length: n}, (_, i) => i >= n - 2 ? 'sur' : 'given');
+    return Array.from({length: n}, (_, i) => i === n - 1 ? 'sur' : 'given');
+  }
+  /* 러시아 부칭 → 아버지 이름 (이바노비치 Ivanovich → 이반 Ivan) */
+  const PAT_EN = /(inichna|ichna|ovich|evich|ovna|evna|ich)$/i, PAT_KO = /(비치|브나|치나|치)$/;
+  const hj = c => { c -= 0xAC00; return [Math.floor(c / 588), Math.floor(c % 588 / 28), c % 28]; };
+  const hc = (l, v, t) => String.fromCharCode(0xAC00 + l * 588 + v * 28 + t);
+  function patKo(ko, en) {
+    const e = (en || '').toLowerCase();
+    let ich = /ichna$|ich$/.test(e) && !/ovich|evich/.test(e);
+    if (!e) ich = /치나$/.test(ko) || (/치$/.test(ko) && !/비치$/.test(ko));
+    if (ich) {
+      const b = ko.replace(/(치나|치)$/, ''); if (!b) return ko;
+      if (/리$/.test(b)) return b + '야';
+      const [l] = hj(b.charCodeAt(b.length - 1)); return b.slice(0, -1) + hc(l, 0, 0);   // 니키티 → 니키타
+    }
+    const b = ko.replace(/(비치|브나)$/, ''); if (b.length < 2) return b || ko;
+    const [l, v] = hj(b.charCodeAt(b.length - 1)), pc = b.charCodeAt(b.length - 2), [pl, pv, pt] = hj(pc), head = b.slice(0, -2);
+    if (![8, 5, 7].includes(v)) return b;                       // ㅗ·ㅔ·ㅖ로 끝날 때만 손봄
+    if (l === 11) return pv === 20 && pt === 0 ? b.slice(0, -1) : b.slice(0, -1) + '이';   // 세르게예 → 세르게이, 드미트리예 → 드미트리
+    if (l === 5) return pt === 8 ? b.slice(0, -1) : b.slice(0, -1) + '르';                // 미하일로 → 미하일, 이고레 → 이고르
+    if ((l === 2 || l === 6) && pt === 0) return head + hc(pl, pv, l === 2 ? 4 : 16);     // 이바노 → 이반, 막시모 → 막심
+    return b.slice(0, -1) + hc(l, 18, 0);                          // 보리소 → 보리스
+  }
+  function patEn(en) {
+    if (!en) return '';
+    const m = en.match(PAT_EN); if (!m) return en;
+    const b = en.slice(0, -m[1].length), s = m[1].toLowerCase();
+    return /ich/.test(s) && !/ovich|evich/.test(s) ? b + 'a' : b;
+  }
+  function patFix(ko, en) {
+    const e = patEn(en), cand = e ? [e, e.replace(/([^aeiouy])([lrn])$/i, '$1e$2')] : [];
+    const hit = S.names.find(n => n.kind === 'given' && n.en && cand.some(c => c.toLowerCase() === n.en.toLowerCase()) && (n.nation_id === F.nat))
+             || S.names.find(n => n.kind === 'given' && n.en && cand.some(c => c.toLowerCase() === n.en.toLowerCase()));
+    return hit ? {ko: hit.ko, en: hit.en} : {ko: patKo(ko, en), en: e || null};
+  }
+  const isPat = (i, ko, en) => i > 0 && F.parts[i] === 'given' && isRu() && (en ? PAT_EN.test(en) : PAT_KO.test(ko));
+  function renderParts() {
+    const k = toks($('#eKo').value), e = toks($('#eEn').value);
+    const en = e.length === k.length ? e : [];
+    if (!F.parts || F.parts.length !== k.length) { F.parts = defKinds(k.length, k, en); F.pconv = {}; F.ptouch = false; }
+    else if (!F.ptouch) F.parts = defKinds(k.length, k, en);
+    $('#eParts').innerHTML = k.length ? k.map((t, i) => `<button type="button" class="pt${F.parts[i] === 'sur' ? ' sur' : ''}" data-i="${i}"><b>${esc(t)}</b>${en[i] ? `<i>${esc(en[i])}</i>` : ''}<em>${F.parts[i] === 'sur' ? '성' : '이름'}</em></button>`).join('')
+      : '';
+    $('#fdParts').hidden = !k.length;
+    let ph = '';
+    k.forEach((t, i) => {
+      if (!isPat(i, t, en[i])) return;
+      const c = F.pconv[i] || (F.pconv[i] = {...patFix(t, en[i]), auto: 1});
+      ph += `<div class="pat" data-i="${i}"><span>부칭 ${esc(t)} → 아버지 이름</span><input data-k="ko" value="${esc(c.ko)}"><input data-k="en" value="${esc(c.en || '')}" spellcheck="false" placeholder="영문"></div>`;
+    });
+    $('#ePats').innerHTML = ph;
+  }
+  $('#eParts').onclick = e => { const b = e.target.closest('.pt'); if (!b) return; const i = +b.dataset.i; F.parts[i] = F.parts[i] === 'sur' ? 'given' : 'sur'; F.ptouch = true; delete F.pconv[i]; renderParts(); };
+  $('#ePats').addEventListener('input', e => { const d = e.target.closest('.pat'); if (!d) return; const c = F.pconv[d.dataset.i]; c[e.target.dataset.k] = e.target.value.trim(); c.auto = 0; });
+  ['#eKo', '#eEn', '#eOr'].forEach(s => $(s).addEventListener('input', () => { if (S.mode !== 'full') return; if (s !== '#eKo') Object.keys(F.pconv || {}).forEach(i => { if (F.pconv[i].auto) delete F.pconv[i]; }); renderParts(); }));
+
+  function fillFull(x) {
+    mode('full');
+    F.gender = x ? x.gender : F.gender; seg('#eGen', F.gender);
+    $('#eKo').value = x ? x.ko : ''; $('#eEn').value = x ? x.en || '' : ''; $('#eOr').value = x ? x.orig || '' : ''; $('#eMemo').value = x ? x.memo || '' : '';
+    if (x) $('#eSrc').value = x.source || ''; else if (S.cur0) $('#eSrc').value = '';
+    S.cur0 = !!x; srcList();
+    F.nat = x ? x.nation_id : F.nat; $('#eNat').value = natName(F.nat);
+    F.parts = x ? (x.parts || []).map(p => p.kind) : null; F.ptouch = !!x; F.pconv = {};
+    if (x) (x.parts || []).forEach((p, i) => { if (p.pat) F.pconv[i] = {ko: p.pat.ko, en: p.pat.en}; });
+    renderParts();
+    pane('full', x ? '풀네임 수정' : '풀네임 추가');
+    $('#dDel').hidden = !x; $('#dNew').hidden = !x; $('#dmsg').textContent = '';
+  }
+  function openFull(id) { S.cur = id; markCur(); fillFull(S.fulls.find(x => x.id === id)); document.body.classList.add('dopen'); }
+  function openNewFull(focus = true) {
+    S.cur = null; markCur(); fillFull(null); document.body.classList.add('dopen');
+    if (S.nat.size === 1) { const v = [...S.nat][0]; if (v !== 'none') setNat(v); }
+    if (focus) $('#eKo').focus();
+  }
+  $('#bFull').onclick = () => openNewFull();
+  async function saveFull() {
+    const k = toks($('#eKo').value);
+    if (!k.length) { $('#eKo').focus(); $('#dmsg').textContent = '한글 풀네임을 적어 주세요.'; return; }
+    if ($('#eNat').value.trim() && $('#eNat').value.trim() !== natName(F.nat)) F.nat = await natFind($('#eNat').value.trim(), true);
+    if (!$('#eNat').value.trim()) F.nat = null;
+    renderParts();
+    const e = toks($('#eEn').value), o = toks($('#eOr').value);
+    const en = e.length === k.length ? e : [], or = o.length === k.length ? o : [];
+    const ko = k.join(' '), src = $('#eSrc').value.trim() || null, ru = isRu();
+    if (S.fulls.some(x => x.id !== S.cur && x.ko === ko && x.nation_id === F.nat) && !confirm(`풀네임 '${ko}'이(가) 이미 있어요. 그래도 저장할까요?`)) return;
+    /* 조각마다 이름 표에서 찾고, 없으면 새로 넣음 */
+    const parts = k.map((t, i) => {
+      const p = {ko: t, en: en[i] || null, orig: or[i] || null, kind: F.parts[i]};
+      if (isPat(i, t, en[i]) && F.pconv[i]?.ko) p.pat = {ko: F.pconv[i].ko, en: F.pconv[i].en || null};
+      return p;
+    });
+    const want = parts.map(p => p.pat ? {kind: 'given', gender: 'm', ko: p.pat.ko, en: p.pat.en, orig: null}
+      : {kind: p.kind, gender: p.kind === 'given' ? F.gender : (ru ? F.gender : 'u'), ko: p.ko, en: p.en, orig: p.orig});
+    const find = w => S.names.find(n => n.ko === w.ko && n.kind === w.kind && n.nation_id === F.nat && (w.kind === 'sur' && !ru || n.gender === w.gender || n.gender === 'u'));
+    const add = [], keyOf = w => w.kind + '|' + w.ko;
+    want.forEach(w => { if (!find(w) && !add.some(a => keyOf(a) === keyOf(w))) add.push({...w, nation_id: F.nat, source: src}); });
+    $('#dSave').disabled = true;
+    try {
+      if (add.length) { const r = await post('nmnm_name', add); S.names.push(...r); sortNames(); }
+      parts.forEach((p, i) => { p.name_id = (find(want[i]) || {}).id || null; });
+      const body = {ko, en: en.length ? en.join(' ') : ($('#eEn').value.trim() || null), orig: or.length ? or.join(' ') : ($('#eOr').value.trim() || null),
+        nation_id: F.nat, gender: F.gender, source: src, memo: $('#eMemo').value.trim() || null, parts};
+      const got = `조각 ${parts.length}개 중 새 이름 ${add.length}개 추가${parts.length - add.length ? `, ${parts.length - add.length}개는 이미 있었어요` : ''}.`;
+      if (S.cur) {
+        const [r] = await patch('nmnm_full', S.cur, {...body, updated_at: new Date().toISOString()});
+        S.fulls[S.fulls.findIndex(x => x.id === S.cur)] = r; sortFulls(); renderFilters(); renderList(); markCur();
+        $('#dmsg').textContent = '저장했어요. ' + got;
+      } else {
+        const [r] = await post('nmnm_full', body);
+        S.fulls.push(r); sortFulls(); renderFilters(); renderList();
+        fillFull(null); $('#dmsg').textContent = `'${r.ko}' 저장했어요. ${got}`; $('#eKo').focus();
+      }
+    } catch (er) { $('#dmsg').textContent = '저장하지 못했어요: ' + er.message; }
+    $('#dSave').disabled = false;
+  }
+  async function delFull() {
+    const x = S.fulls.find(n => n.id === S.cur); if (!x || !confirm(`풀네임 '${x.ko}'을(를) 지울까요?\n(뽑아 둔 성·이름은 그대로 남아요)`)) return;
+    try { await del('nmnm_full', `id=eq.${x.id}`); S.fulls = S.fulls.filter(n => n.id !== x.id); S.cur = null; renderFilters(); renderList(); openNewFull(false); $('#dmsg').textContent = `'${x.ko}' 지웠어요.`; }
+    catch (e) { alert('지우지 못했어요: ' + e.message); }
+  }
 
   /* 국적 칸: 타이핑해서 고르기, 없으면 엔터로 새 국적 */
   async function natFind(name, create) {
@@ -469,7 +655,7 @@ body.sk-poster.sk-night{color-scheme:dark;--ink:#f3eedb;--line:#f3a9b6;--muted:#
     $('#dbody').hidden = $('#dfoot').hidden = nat; $('#npane').hidden = !nat;
     $('#dTitle').textContent = title || (nat ? '국적 관리' : '이름 추가');
     if (nat) $('#dNew').hidden = true;
-    $('#bAdd').classList.toggle('on', !nat && !S.cur); $('#bNat').classList.toggle('on', nat);
+    $('#bAdd').classList.toggle('on', k === 'name' && !S.cur); $('#bFull').classList.toggle('on', k === 'full' && !S.cur); $('#bNat').classList.toggle('on', nat);
     S.pane = k;
   }
   $('#bNat').onclick = () => {
@@ -494,7 +680,7 @@ body.sk-poster.sk-night{color-scheme:dark;--ink:#f3eedb;--line:#f3a9b6;--muted:#
     } else if (b.dataset.x) {
       const c = S.names.filter(x => x.nation_id === id).length;
       if (!confirm(c ? `'${n.name}'을(를) 지울까요?\n이 국적인 이름 ${c}개는 지워지지 않고 '국적 없음'이 돼요.` : `'${n.name}'을(를) 지울까요?`)) return;
-      try { await del('nmnm_nation', `id=eq.${id}`); S.nats.splice(i, 1); S.names.forEach(x => { if (x.nation_id === id) x.nation_id = null; }); S.nat.delete(id); natRender(); natSync(); }
+      try { await del('nmnm_nation', `id=eq.${id}`); S.nats.splice(i, 1); S.names.concat(S.fulls).forEach(x => { if (x.nation_id === id) x.nation_id = null; }); S.nat.delete(id); natRender(); natSync(); }
       catch (er) { alert(er.message); }
     }
   });
