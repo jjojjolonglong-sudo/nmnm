@@ -398,7 +398,9 @@ body.sk-poster.sk-night{color-scheme:dark;--ink:#f3eedb;--line:#f3a9b6;--muted:#
   /* ── 입력·수정 ── */
   const F = {kind: 'given', gender: 'm', nat: null};
   const seg = (host, v) => document.querySelectorAll(host + ' button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  $('#eKind').onclick = e => { const b = e.target.closest('button'); if (b) { F.kind = b.dataset.v; seg('#eKind', F.kind); } };
+  $('#eKind').onclick = e => { const b = e.target.closest('button'); if (b) { F.kind = b.dataset.v; seg('#eKind', F.kind); kindGen(); } };
+  /* 성은 기본 공용, 이름으로 돌아오면 이름에 쓰던 성별로 */
+  function kindGen() { if (F.kind === 'sur') { if (F.gender !== 'u') F.lastG = F.gender; F.gender = 'u'; } else if (F.gender === 'u' && F.lastG) F.gender = F.lastG; seg('#eGen', F.gender); }
   $('#eGen').onclick = e => { const b = e.target.closest('button'); if (b) { F.gender = b.dataset.v; seg('#eGen', F.gender); if (S.mode === 'full') renderParts(); } };
   const setNat = id => { F.nat = id; $('#eNat').value = natName(id); if (S.mode === 'full') renderParts(); };
   /* 이름 칸 ↔ 풀네임 칸: 같은 양식을 같이 씀 */
@@ -434,7 +436,7 @@ body.sk-poster.sk-night{color-scheme:dark;--ink:#f3eedb;--line:#f3a9b6;--muted:#
     S.cur = null; markCur(); fill(null);
     document.body.classList.add('dopen');
     if (S.nat.size === 1) { const v = [...S.nat][0]; if (v !== 'none') setNat(v); }   // 국적 하나만 걸러 보고 있으면 그 국적으로
-    if (S.kind !== 'all') { F.kind = S.kind; seg('#eKind', F.kind); }
+    if (S.kind !== 'all') { F.kind = S.kind; seg('#eKind', F.kind); kindGen(); }
     if (focus) $('#eKo').focus();
   }
   $('#bAdd').onclick = () => openNew(); $('#dNew').onclick = () => S.mode === 'full' ? openNewFull() : openNew();
@@ -580,13 +582,21 @@ body.sk-poster.sk-night{color-scheme:dark;--ink:#f3eedb;--line:#f3a9b6;--muted:#
       return p;
     });
     const want = parts.map(p => p.pat ? {kind: 'given', gender: 'm', ko: p.pat.ko, en: p.pat.en, orig: null}
-      : {kind: p.kind, gender: p.kind === 'given' ? F.gender : (ru ? F.gender : 'u'), ko: p.ko, en: p.en, orig: p.orig});
-    const find = w => S.names.find(n => n.ko === w.ko && n.kind === w.kind && n.nation_id === F.nat && (w.kind === 'sur' && !ru || n.gender === w.gender || n.gender === 'u'));
+      : {kind: p.kind, gender: p.kind === 'given' ? F.gender : 'u', ko: p.ko, en: p.en, orig: p.orig});
+    const find = w => S.names.find(n => n.ko === w.ko && n.kind === w.kind && n.nation_id === F.nat && (w.kind === 'sur' || n.gender === w.gender || n.gender === 'u'));
     const add = [], keyOf = w => w.kind + '|' + w.ko;
-    want.forEach(w => { if (!find(w) && !add.some(a => keyOf(a) === keyOf(w))) add.push({...w, nation_id: F.nat, source: src}); });
+    const memo = $('#eMemo').value.trim() || null, fill = [];
+    want.forEach(w => {
+      const n = find(w);
+      if (!n) { if (!add.some(a => keyOf(a) === keyOf(w))) add.push({...w, nation_id: F.nat, source: src, memo}); return; }
+      /* 이미 있는 이름은 영문·원어가 비어 있을 때만 채움 (출처·메모는 그 이름 것 그대로) */
+      const up = {}; if (!n.en && w.en) up.en = w.en; if (!n.orig && w.orig) up.orig = w.orig; 
+      if (Object.keys(up).length && !fill.some(f => f.id === n.id)) fill.push({id: n.id, up});
+    });
     $('#dSave').disabled = true;
     try {
       if (add.length) { const r = await post('nmnm_name', add); S.names.push(...r); sortNames(); }
+      for (const f of fill) { const [r] = await patch('nmnm_name', f.id, {...f.up, updated_at: new Date().toISOString()}); S.names[S.names.findIndex(x => x.id === f.id)] = r; }
       parts.forEach((p, i) => { p.name_id = (find(want[i]) || {}).id || null; });
       const body = {ko, en: en.length ? en.join(' ') : ($('#eEn').value.trim() || null), orig: or.length ? or.join(' ') : ($('#eOr').value.trim() || null),
         nation_id: F.nat, gender: F.gender, source: src, memo: $('#eMemo').value.trim() || null, parts};
