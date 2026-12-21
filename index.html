@@ -287,7 +287,10 @@ body.sk-poster.sk-night{color-scheme:dark;--ink:#f3eedb;--line:#f3a9b6;--muted:#
     try {
       [S.nats, S.names] = await Promise.all([all('nmnm_nation', 'sort,name'), all('nmnm_name', 'id')]);
       status('');
-    } catch (e) { status('불러오지 못했어요', true); alert('불러오지 못했어요: ' + e.message); }
+    } catch (e) {
+      if (!Core.ses()) { $('#gmsg').textContent = '로그인이 풀렸어요. 다시 로그인해 주세요.'; return gate(); }   // 로그인 열쇠가 무효면 바로 로그인 화면으로
+      status('불러오지 못했어요', true); alert('불러오지 못했어요: ' + e.message);
+    }
     sortNames(); renderFilters(); renderList();
   }
   const sortNames = () => S.names.sort((a, b) => coll.compare(a.ko, b.ko) || coll.compare(natName(a.nation_id), natName(b.nation_id)) || a.kind.localeCompare(b.kind));
@@ -510,7 +513,7 @@ body.sk-poster.sk-night{color-scheme:dark;--ink:#f3eedb;--line:#f3a9b6;--muted:#
   $('#bOut').onclick = async () => { if (!confirm('로그아웃할까요? (다른 앱도 같이 로그아웃돼요)')) return; await Core.logout(); location.reload(); };
 
   /* ── 시작 ── */
-  function gate() { $('#gate').hidden = false; $('#app').hidden = true; setTimeout(() => $('#gEm').focus(), 50); }
+  function gate() { $('#gate').hidden = false; $('#gate').style.zIndex = 20; $('#app').hidden = true; setTimeout(() => $('#gEm').focus(), 50); }
   $('#gform').onsubmit = async e => {
     e.preventDefault(); $('#gmsg').textContent = '';
     try { await Core.login($('#gEm').value.trim(), $('#gPw').value); start(); } catch (er) { $('#gmsg').textContent = er.message; }
