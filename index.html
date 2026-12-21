@@ -228,17 +228,16 @@ body.sk-poster.sk-night{color-scheme:dark;--ink:#f3eedb;--line:#f3a9b6;--muted:#
       <div id="dbody">
         <div class="fd"><label>구분</label><div class="seg" id="eKind"><button data-v="sur">성</button><button data-v="given">이름</button></div></div>
         <div class="fd"><label>성별</label><div class="seg" id="eGen"><button data-v="m">남</button><button data-v="f">여</button><button data-v="u">공용</button></div></div>
-        <div class="fd"><label>국적</label><div class="cb"><input id="eNat" autocomplete="off" placeholder="타이핑해서 고르기 · 없으면 엔터로 새로"><ul class="dd" id="eNatL" hidden></ul></div></div>
+        <div class="fd"><label>국적</label><div class="cb"><input id="eNat" autocomplete="off" placeholder=""><ul class="dd" id="eNatL" hidden></ul></div></div>
         <div class="fd"><label>한글 표기</label><input id="eKo" class="big" autocomplete="off"></div>
         <div class="fd"><label>영문 표기</label><input id="eEn" autocomplete="off" spellcheck="false"></div>
-        <div class="fd"><label>원어 표기 <span style="opacity:.7">(영문과 다를 때만 — 러시아어 키릴 문자 등)</span></label><input id="eOr" autocomplete="off" spellcheck="false"></div>
-        <div class="fd"><label>출처 <span style="opacity:.7">(어디서 본 이름인지 — 새로 넣을 때 그대로 이어져요)</span></label><input id="eSrc" autocomplete="off" list="srcL"><datalist id="srcL"></datalist></div>
+        <div class="fd"><label>원어 표기</label><input id="eOr" autocomplete="off" spellcheck="false"></div>
+        <div class="fd"><label>출처</label><input id="eSrc" autocomplete="off" list="srcL"><datalist id="srcL"></datalist></div>
         <div class="fd"><label>메모</label><textarea id="eMemo" rows="2"></textarea></div>
         <p class="tip" id="dmsg"></p>
       </div>
       <div id="dfoot"><button class="sb danger" id="dDel" hidden>삭제</button><span class="spacer"></span><button class="sb pri" id="dSave">저장</button></div>
       <div id="npane" hidden>
-        <p class="tip">이름을 고치면 바로 저장돼요 · 고대 로마풍처럼 시대도 여기에</p>
         <ul id="nlist"></ul>
         <input id="nadd" placeholder="새 국적 이름 · 엔터로 추가" autocomplete="off">
       </div>
