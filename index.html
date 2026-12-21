@@ -327,7 +327,8 @@ body.sk-poster.sk-night{color-scheme:dark;--ink:#f3eedb;--line:#f3a9b6;--muted:#
     const b = $('#bSeed'); if (b) { b.disabled = true; b.textContent = '넣는 중…'; }
     try {
       const d = await (await fetch('seed.json', {cache: 'no-cache'})).json();
-      const have = new Map(S.nats.map(n => [n.name, n.id]));
+      /* 이미 만든 국적은 '풍' 없이 써도 같은 것으로 ('영국' = '영국풍') */
+      const have = new Map(); S.nats.forEach(n => { have.set(n.name, n.id); have.set(n.name.replace(/풍$/, '') + '풍', n.id); });
       const need = d.nations.filter(n => !have.has(n));
       if (need.length) (await post('nmnm_nation', need.map((name, i) => ({name, sort: S.nats.length + i})))).forEach(n => have.set(n.name, n.id));
       const rows = d.names.map(([nat, kind, gender, ko, en, orig, memo]) => ({kind, gender, nation_id: have.get(nat) || null, ko, en: en || null, orig: orig || null, memo: memo || null}));
